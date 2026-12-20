@@ -1,0 +1,13 @@
+vendor: fortinet
+product: fortios
+rules:
+  - id: FORTIOS-WEAK-DH
+    severity: high
+    pattern: '\bset\s+dhgrp\s+.*\b(1|2|5|14)\b'
+    message: "Weak FortiOS DH group detected."
+    remediation: "Set dhgrp to 20 or 21."
+  - id: FORTIOS-SHA1
+    severity: high
+    pattern: '\b(proposal|prf)\s+.*sha1\b'
+    message: "Legacy SHA-1 proposal detected in FortiOS IPsec config."
+    remediation: "Use aes256gcm-prfsha384."

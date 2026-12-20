@@ -1,0 +1,29 @@
+vendor: cisco
+product: ios-xe
+last_verified: "2026-12-20"
+source_url: "https://www.cisco.com/c/en/us/products/ios-nx-os-software/ios-xe/index.html"
+entries:
+  - feature: "RFC 8784 PPK (IKEv2)"
+    standard: "RFC 8784"
+    min_version: "17.9"
+    supported_versions: ["17.9", "17.12", "17.15"]
+    status: "supported"
+    caveats: "Requires matching peer PPK configuration; verify platform-specific license and QKD/PPK syntax in release notes."
+  - feature: "AES-256-GCM / SHA-384 / DH-20"
+    standard: "CNSA 2.0"
+    min_version: "17.3"
+    supported_versions: ["17.3", "17.6", "17.9", "17.12", "17.15"]
+    status: "supported"
+    caveats: "Baseline classical hardening; replaces SHA-1, 3DES, and DH groups <= 14."
+  - feature: "RFC 9370 Hybrid ML-KEM (IKEv2)"
+    standard: "RFC 9370 / FIPS 203"
+    min_version: "17.18"
+    supported_versions: []
+    status: "partial"
+    caveats: "Availability varies by platform and train; do not assume shipping support without checking exact Cisco IOS-XE release notes."
+  - feature: "Native ML-DSA Certificates (PKI)"
+    standard: "FIPS 204"
+    min_version: null
+    supported_versions: []
+    status: "unsupported"
+    caveats: "Track Cisco PKI roadmap; focus today on crypto-agility, RSA-3072/4096 or ECDSA P-384, and automated enrollment (EST/SCEP/ACME)."

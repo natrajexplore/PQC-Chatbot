@@ -1,0 +1,105 @@
+{
+  "retrieval_cases": [
+    {
+      "id": "ret-scratch-hndl",
+      "query": "what is harvest now decrypt later",
+      "expected_source_id": "pqc-curriculum-scratch-01",
+      "top_k": 3
+    },
+    {
+      "id": "ret-intermediate-cnsa2",
+      "query": "CNSA 2.0 ML-KEM-1024 crypto agility",
+      "expected_source_id": "pqc-curriculum-intermediate-01",
+      "top_k": 3
+    },
+    {
+      "id": "ret-iosxe-ppk",
+      "query": "crypto ikev2 proposal RFC 8784 PPK",
+      "vendor": "cisco",
+      "product": "ios-xe",
+      "expected_source_id": "cisco-iosxe-ikev2-ppk-01",
+      "top_k": 3
+    },
+    {
+      "id": "ret-ise-radsec",
+      "query": "RadSec EAP-TLS framed-MTU",
+      "vendor": "cisco",
+      "product": "ise",
+      "expected_source_id": "cisco-ise-pqc-readiness-01",
+      "top_k": 3
+    },
+    {
+      "id": "ret-junos",
+      "query": "Juniper Junos SRX IKEv2 group20",
+      "vendor": "juniper",
+      "product": "junos",
+      "expected_source_id": "juniper-junos-pqc-01",
+      "top_k": 3
+    }
+  ],
+  "matrix_cases": [
+    {
+      "id": "mat-iosxe-ppk-17-12",
+      "vendor": "cisco",
+      "product": "ios-xe",
+      "os_version": "17.12",
+      "feature": "PPK",
+      "expected_status": "supported"
+    },
+    {
+      "id": "mat-iosxe-mldsa",
+      "vendor": "cisco",
+      "product": "ios-xe",
+      "os_version": "17.12",
+      "feature": "ML-DSA",
+      "expected_status": "unsupported"
+    },
+    {
+      "id": "mat-iosxe-unknown",
+      "vendor": "cisco",
+      "product": "ios-xe",
+      "os_version": "99.1",
+      "feature": "PPK",
+      "expected_status": "unknown"
+    },
+    {
+      "id": "mat-ise-tls13",
+      "vendor": "cisco",
+      "product": "ise",
+      "os_version": "3.3",
+      "feature": "TLS 1.3 & Modern Ciphers",
+      "expected_status": "supported"
+    },
+    {
+      "id": "mat-ise-radsec",
+      "vendor": "cisco",
+      "product": "ise",
+      "os_version": "3.2",
+      "feature": "RadSec",
+      "expected_status": "supported"
+    }
+  ],
+  "audit_cases": [
+    {
+      "id": "aud-iosxe-weak",
+      "vendor": "cisco",
+      "product": "ios-xe",
+      "config_text": "crypto isakmp policy 1\n encryption 3des\n hash sha1\n group 14\n",
+      "expected_rule_ids": ["IOSXE-IKEV1", "IOSXE-WEAK-ENC", "IOSXE-SHA1", "IOSXE-WEAK-DH"]
+    },
+    {
+      "id": "aud-ise-legacy",
+      "vendor": "cisco",
+      "product": "ise",
+      "config_text": "tls 1.0\nradius server ISE1 pap\nframed-mtu 1000\n",
+      "expected_rule_ids": ["ISE-LEGACY-TLS", "ISE-RADIUS-UDP-MD5", "ISE-SMALL-MTU"]
+    },
+    {
+      "id": "aud-iosxe-clean",
+      "vendor": "cisco",
+      "product": "ios-xe",
+      "config_text": "crypto ikev2 proposal PQC-READY\n encryption aes-gcm-256\n prf sha384\n group 20\n",
+      "expected_rule_ids": []
+    }
+  ]
+}

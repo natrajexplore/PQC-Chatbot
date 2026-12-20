@@ -1,0 +1,13 @@
+vendor: arista
+product: eos
+rules:
+  - id: ARISTA-WEAK-MACSEC
+    severity: high
+    pattern: '\bgcm-aes-128\b'
+    message: "AES-128 MACsec cipher detected; prefer AES-256-GCM for CNSA 2.0 alignment."
+    remediation: "Configure cipher gcm-aes-256 where supported by line cards."
+  - id: ARISTA-LEGACY-TLS
+    severity: critical
+    pattern: '\bssl\s+profile\b.*\b(TLSv1\.0|TLSv1\.1)\b'
+    message: "Legacy TLS 1.0/1.1 configured in Arista EOS SSL profile."
+    remediation: "Enforce TLSv1.2 or TLSv1.3."

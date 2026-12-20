@@ -1,0 +1,29 @@
+vendor: cisco
+product: ise
+last_verified: "2026-12-20"
+source_url: "https://www.cisco.com/c/en/us/products/security/identity-services-engine/index.html"
+entries:
+  - feature: "TLS 1.3 & Modern Ciphers"
+    standard: "RFC 8446 / CNSA 2.0"
+    min_version: "3.2"
+    supported_versions: ["3.2", "3.3", "3.4"]
+    status: "supported"
+    caveats: "Disable TLS 1.0/1.1 and verify legacy supplicants and NAD compatibility before enforcing."
+  - feature: "RadSec (RADIUS over TLS)"
+    standard: "RFC 6614"
+    min_version: "3.1"
+    supported_versions: ["3.1", "3.2", "3.3", "3.4"]
+    status: "supported"
+    caveats: "Replaces legacy RADIUS MD5 protection with mutual TLS; tune framed-MTU for larger certificate chains."
+  - feature: "Hybrid ML-KEM for TLS 1.3"
+    standard: "FIPS 203"
+    min_version: null
+    supported_versions: []
+    status: "partial"
+    caveats: "Check exact ISE patch/release notes for OpenSSL/FIPS provider updates supporting hybrid X25519MLKEM768."
+  - feature: "Native ML-DSA Certificates (EAP-TLS)"
+    standard: "FIPS 204"
+    min_version: null
+    supported_versions: []
+    status: "unsupported"
+    caveats: "Endpoint supplicants and NADs must also support ML-DSA; focus on crypto-agility and automated PKI today."

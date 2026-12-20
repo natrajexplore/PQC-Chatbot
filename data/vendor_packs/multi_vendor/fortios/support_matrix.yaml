@@ -1,0 +1,17 @@
+vendor: fortinet
+product: fortios
+last_verified: "2026-12-20"
+source_url: "https://docs.fortinet.com/"
+entries:
+  - feature: "AES-256-GCM / SHA-384 / DH-20"
+    standard: "CNSA 2.0"
+    min_version: "7.0"
+    supported_versions: ["7.0", "7.2", "7.4", "7.6"]
+    status: "supported"
+    caveats: "Baseline IPsec hardening across FortiGate appliances."
+  - feature: "RFC 8784 PPK (IKEv2)"
+    standard: "RFC 8784"
+    min_version: "7.4"
+    supported_versions: ["7.4", "7.6"]
+    status: "partial"
+    caveats: "Confirm exact FortiOS build and hardware offload behavior in release notes."

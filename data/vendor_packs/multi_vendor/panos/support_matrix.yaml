@@ -1,0 +1,17 @@
+vendor: paloalto
+product: pan-os
+last_verified: "2026-12-20"
+source_url: "https://docs.paloaltonetworks.com/"
+entries:
+  - feature: "AES-256-GCM / SHA-384 / DH-20"
+    standard: "CNSA 2.0"
+    min_version: "10.2"
+    supported_versions: ["10.2", "11.0", "11.1", "11.2"]
+    status: "supported"
+    caveats: "Baseline hardening for IKEv2 and IPsec crypto profiles."
+  - feature: "Hybrid ML-KEM (TLS/IKEv2)"
+    standard: "FIPS 203"
+    min_version: null
+    supported_versions: []
+    status: "partial"
+    caveats: "Verify exact PAN-OS release notes for shipping hybrid key exchange features."

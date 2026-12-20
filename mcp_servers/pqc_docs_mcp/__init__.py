@@ -1,0 +1,1 @@
+"""pqc-docs-mcp package."""

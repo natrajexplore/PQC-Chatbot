@@ -1,0 +1,13 @@
+vendor: juniper
+product: junos
+rules:
+  - id: JUNOS-WEAK-DH
+    severity: high
+    pattern: '\bdh-group\s+group(1|2|5|14)\b'
+    message: "Weak Junos DH group detected."
+    remediation: "Use group20 or group21."
+  - id: JUNOS-SHA1
+    severity: high
+    pattern: '\bauthentication-algorithm\s+sha1\b'
+    message: "Deprecated SHA-1 authentication algorithm detected."
+    remediation: "Use sha-384 or aes-gcm."

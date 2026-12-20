@@ -1,0 +1,33 @@
+vendor: cisco
+product: ios-xe
+rules:
+  - id: IOSXE-SHA1
+    severity: high
+    pattern: '\b(integrity|prf|hash|authentication)\s+sha1?\b'
+    message: "Deprecated SHA-1 integrity/PRF/hash algorithm detected."
+    remediation: "Upgrade to sha384 or sha512 (CNSA 2.0 baseline)."
+  - id: IOSXE-MD5
+    severity: critical
+    pattern: '\bmd5\b'
+    message: "Broken MD5 hash algorithm detected."
+    remediation: "Replace MD5 with sha384 or sha512."
+  - id: IOSXE-WEAK-ENC
+    severity: critical
+    pattern: '\bencryption\s+(des|3des|aes-cbc-128|aes\s+128)\b|\besp-(des|3des|aes\s+128)\b'
+    message: "Weak or legacy symmetric encryption (DES/3DES/AES-128) detected."
+    remediation: "Use encryption aes-gcm-256 or esp-gcm 256 for quantum-resilient symmetric strength."
+  - id: IOSXE-WEAK-DH
+    severity: high
+    pattern: '\bgroup\s+(1|2|5|14)\b'
+    message: "Weak Diffie-Hellman group (1/2/5/14) detected."
+    remediation: "Upgrade to group 20 (ECP-384) or group 21 (ECP-521) and plan for RFC 8784 PPK / hybrid ML-KEM."
+  - id: IOSXE-IKEV1
+    severity: high
+    pattern: '\bcrypto\s+isakmp\b|\bikev1\b'
+    message: "Legacy IKEv1 configuration detected; IKEv1 cannot use RFC 8784 PPK or RFC 9370 hybrid key exchange."
+    remediation: "Migrate site-to-site VPN tunnels to IKEv2."
+  - id: IOSXE-RSA-2048
+    severity: medium
+    pattern: '\bmodulus\s+(1024|2048)\b'
+    message: "RSA key modulus <= 2048 bits is vulnerable to quantum attacks and below long-term transition targets."
+    remediation: "Use ECDSA P-384 or RSA-3072/4096 as an interim step while preparing for ML-DSA."

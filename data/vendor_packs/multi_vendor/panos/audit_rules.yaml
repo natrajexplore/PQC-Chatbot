@@ -1,0 +1,13 @@
+vendor: paloalto
+product: pan-os
+rules:
+  - id: PANOS-WEAK-DH
+    severity: high
+    pattern: '\bdh-group\s+group(1|2|5|14)\b'
+    message: "Weak PAN-OS DH group detected."
+    remediation: "Select group20 or group21 in the IKE Crypto Profile."
+  - id: PANOS-LEGACY-HASH
+    severity: high
+    pattern: '\bhash\s+(md5|sha1)\b'
+    message: "Legacy MD5/SHA-1 hash algorithm detected."
+    remediation: "Use sha384 or sha512."
