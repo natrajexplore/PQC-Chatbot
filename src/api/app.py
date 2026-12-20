@@ -1,7 +1,5 @@
 """FastAPI application exposing /meta, /chat, /audit, and /readiness."""
 
-from __future__ import annotations
-
 from typing import Any
 
 from src.api.service import PQCChatbotService
@@ -11,6 +9,7 @@ def create_app(service: PQCChatbotService | None = None) -> Any:
     """Create and configure the FastAPI application."""
     try:
         from fastapi import FastAPI  # type: ignore
+        from fastapi.middleware.cors import CORSMiddleware  # type: ignore
         from pydantic import BaseModel, Field  # type: ignore
     except ImportError as exc:
         raise RuntimeError(
@@ -19,6 +18,18 @@ def create_app(service: PQCChatbotService | None = None) -> Any:
 
     svc = service or PQCChatbotService()
     app = FastAPI(title="PQC Chatbot API", version="0.1.0")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:4173",
+            "http://127.0.0.1:4173",
+        ],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
     class ChatRequest(BaseModel):
         message: str = Field(..., min_length=1)

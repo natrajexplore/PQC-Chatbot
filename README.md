@@ -3,6 +3,7 @@
 An adaptive, grounded **Post-Quantum Cryptography (PQC)** learning, verification, and configuration-auditing assistant built for **Cisco IOS-XE, Cisco ISE, and multi-vendor network/enterprise stacks** (`Arista EOS`, `FortiOS`, `Junos`, `PAN-OS`).
 
 It combines:
+- **Modern React + Vite Frontend** (`frontend/`) with a dark quantum-security workspace, quick-start prompt chips, Markdown + copyable code blocks, live backend health & Jev mode indicators, collapsible citations drawers, and a Config & Readiness Inspector with sample loaders and a `0–100` readiness gauge.
 - **Version-tagged Hybrid RAG** (BM25 + dense vector similarity with Reciprocal Rank Fusion) over a 7-part plain-English-to-advanced curriculum and 6 pluggable vendor packs.
 - **TypeSafe AI Jev (`jev-latest`) System One Routing** for zero-hallucination, strictly cited grounded answers—no generative chat LLM required.
 - **Optional OpenAI-Compatible LLM Mode** (local Ollama, remote API, or future vLLM) switched purely via environment variables.
@@ -13,7 +14,14 @@ It combines:
 ## Architecture
 
 ```text
-User Query (+ optional vendor / product / os_version / config / show output)
+React + Vite Frontend (http://127.0.0.1:5173)
+  * PQC Tutor Chat (level pills, vendor scope, prompt chips, citations)
+  * Config & Readiness Inspector (sample loaders, findings, 0-100 gauge)
+                                |
+                    /api proxy  |  (CORS enabled on FastAPI)
+                                v
+FastAPI Backend (http://127.0.0.1:8000)
+  * /health  /meta  /chat  /audit  /readiness  /docs
                                 |
                                 v
               +-----------------------------------+
@@ -38,12 +46,6 @@ User Query (+ optional vendor / product / os_version / config / show output)
   |  * config-audit-mcp    (weak/legacy crypto rule engine)  |
   |  * readiness-mcp       (show output PQC readiness check) |
   +----------------------------------------------------------+
-                    |
-                    v
-  FastAPI Backend (/health, /meta, /chat, /audit, /readiness)
-                    |
-                    v
-              Streamlit UI
 ```
 
 ---
@@ -101,28 +103,49 @@ For a future remote **vLLM** server, update only `LLM_BASE_URL`, `LLM_MODEL`, an
 
 ## Quick Start
 
-1. Create and activate a virtual environment, then install dependencies:
-   ```powershell
-   python -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   pip install -e ".[dev]"
-   ```
-2. Configure `.env` from `.env.example`:
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-3. Build the local hybrid RAG index (`data/index/chunks.json`, gitignored):
-   ```powershell
-   python -m src.rag.cli --rebuild
-   ```
-4. Start the FastAPI backend:
-   ```powershell
-   uvicorn src.api.app:app --reload --port 8000
-   ```
-5. Start the Streamlit UI (in a second terminal):
-   ```powershell
-   streamlit run src/ui/app.py
-   ```
+### Prerequisites
+- **Python 3.11+**
+- **Node.js LTS** (for the React + Vite frontend)
+
+### 1. Backend Setup (Terminal 1)
+```powershell
+# Install Python dependencies
+python -m pip install fastapi uvicorn pydantic pyyaml httpx rank-bm25
+
+# Configure environment
+Copy-Item .env.example .env
+
+# Build the local hybrid RAG index (data/index/chunks.json, gitignored)
+python -m src.rag.cli --rebuild
+
+# Start the FastAPI backend
+python -m uvicorn src.api.app:app --host 127.0.0.1 --port 8000
+```
+
+### 2. Frontend Setup — React + Vite (Terminal 2)
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open **`http://127.0.0.1:5173/`** in your browser. Vite automatically proxies `/api/*` requests to `http://127.0.0.1:8000`.
+
+### Optional: Legacy Streamlit UI
+The original Streamlit prototype remains available at `src/ui/app.py` (`python -m streamlit run src/ui/app.py`).
+
+---
+
+## Frontend Highlights (`frontend/`)
+
+- **PQC Tutor Chat**
+  - Live backend status indicator and active routing mode badge (`TypeSafe Jev · jev-latest` or `LLM`)
+  - Segmented learning-level selector (`Scratch` / `Intermediate` / `Advanced`) and dynamic vendor/product + OS version scope
+  - Level-tailored quick-start prompt chips
+  - Rich Markdown renderer with copyable fenced code blocks, Support Matrix verdict badges (`SUPPORTED` / `PARTIAL` / `UNSUPPORTED` / `UNKNOWN`), guardrail warning banners, MCP tool trace pills, and collapsible **Sources & Citations** drawers
+- **Config & Readiness Inspector**
+  - **Crypto Audit (`config-audit-mcp`)**: one-click sample weak config, line-numbered findings cards, severity badges, and remediation guidance
+  - **Readiness Score (`readiness-mcp`)**: one-click sample `show version`, visual `0–100` score gauge, detected key-value chips, missing-field warnings, and copyable read-only CLI commands
 
 ---
 
@@ -131,10 +154,11 @@ For a future remote **vLLM** server, update only `LLM_BASE_URL`, `LLM_MODEL`, an
 | Method | Path | Description |
 | :--- | :--- | :--- |
 | `GET` | `/health` | Service liveness check |
-| `GET` | `/meta` | Available levels (`scratch`, `intermediate`, `advanced`), vendors, and products |
+| `GET` | `/meta` | Available levels, active mode (`jev`/`llm`), Jev/LLM metadata, and vendor products |
 | `POST` | `/chat` | Adaptive PQC tutoring + Jev/LLM routing + mandatory MCP checks + citations |
 | `POST` | `/audit` | Rules-based cryptographic audit for pasted device/TLS/IPsec config snippets |
 | `POST` | `/readiness` | Parses pasted `show` command output for OS version and PQC readiness gaps |
+| `GET` | `/docs` | Interactive OpenAPI / Swagger documentation |
 
 ---
 
@@ -160,9 +184,10 @@ python -m unittest discover -s tests -v
 python -m evals.run_evals
 ```
 
-Current verified baseline:
+Verified baseline:
 - **Unit tests**: `24/24` passing (config, knowledge/RAG, MCP tools, Jev client & grounded mode, orchestrator & API service)
 - **Offline evals**: `11/11` retrieval recall@k, `5/5` matrix precision, `3/3` audit exact match
+- **Frontend proxy verification**: `/api/health`, `/api/meta`, and `/api/chat` verified live through Vite (`127.0.0.1:5173`) → FastAPI (`127.0.0.1:8000`) → TypeSafe Jev (`jev-latest`)
 
 ---
 
@@ -173,13 +198,14 @@ data/
   curriculum/          # 7 plain-English-to-advanced PQC markdown docs
   vendor_packs/        # cisco_ios_xe, cisco_ise, arista_eos, fortios, junos, panos
 evals/                 # golden_dataset.json & offline eval runner
+frontend/              # React + Vite frontend (App.jsx, InspectorView, MarkdownRenderer)
 mcp_servers/           # pqc_docs_mcp, support_matrix_mcp, config_audit_mcp, readiness_mcp
 openspec/              # OpenSpec proposals, specs, designs, and tasks
 src/
-  api/                 # FastAPI app & service layer
+  api/                 # FastAPI app (CORS, OpenAPI) & service layer (auto Jev/LLM mode)
   orchestrator/        # TutorOrchestrator, TypeSafeJevClient, OpenAI-compatible LLM client
   rag/                 # Markdown loader, front-matter parser, hybrid BM25+dense retriever
-  ui/                  # Streamlit frontend
+  ui/                  # Legacy Streamlit prototype
 tests/                 # Unit & integration tests
 ```
 

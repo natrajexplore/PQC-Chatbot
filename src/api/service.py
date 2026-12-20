@@ -6,7 +6,6 @@ from typing import Any
 
 from src.config import Settings, get_settings
 from src.orchestrator.engine import TutorOrchestrator
-from src.orchestrator.llm_client import OpenAICompatibleLLMClient
 from src.orchestrator.mcp_client import MCPToolClient
 
 
@@ -28,13 +27,17 @@ class PQCChatbotService:
             self.orchestrator = TutorOrchestrator(
                 settings=self.settings,
                 mcp_client=self.mcp,
-                llm_client=OpenAICompatibleLLMClient(settings=self.settings),
             )
 
     def get_meta(self) -> dict[str, Any]:
         return {
             "levels": ["scratch", "intermediate", "advanced"],
+            "mode": self.settings.effective_mode,
             "products": self.mcp.matrix.list_products(),
+            "jev": {
+                "base_url": self.settings.typesafe_base_url,
+                "model": self.settings.typesafe_model,
+            },
             "llm": {
                 "base_url": self.settings.llm_base_url,
                 "model": self.settings.llm_model,
