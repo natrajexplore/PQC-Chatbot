@@ -31,26 +31,154 @@ const DEFAULT_VENDORS = [
   { vendor: "all", product: "all", label: "All Vendors (General)" },
 ];
 
-const SUGGESTIONS_BY_LEVEL = {
-  scratch: [
-    "Does a quantum computer break AES-256 or RSA?",
-    "What is Harvest Now, Decrypt Later (HNDL)?",
-    "What is CBOM?",
-    "What does FIPS 203 (ML-KEM) replace?",
-  ],
-  intermediate: [
-    "NIST PQC deadlines 2030 2035 and CNSA 2.0 timeline",
-    "General PQC migration checklist for TLS, SSH, PKI, and code signing",
-    "How does hybrid key exchange work?",
-    "Compare RFC 8784 PPK vs RFC 9370",
-  ],
-  advanced: [
-    "Does Cisco IOS-XE 17.12 support RFC 8784 PPK?",
-    "Does Cisco IOS-XE 17.12 support ML-DSA?",
-    "Packet size and MTU considerations for ML-KEM-1024",
-    "Cisco ISE 3.3 TLS 1.3 and RadSec framed-MTU readiness",
-  ],
+const SUGGESTIONS_BY_VENDOR = {
+  "cisco:ios-xe": {
+    scratch: [
+      "What is Harvest Now, Decrypt Later (HNDL) for IOS-XE VPNs?",
+      "Does a quantum computer break AES-256 or RSA on IPsec?",
+      "What is RFC 8784 PPK in plain English?",
+      "What does FIPS 203 (ML-KEM) replace in IKEv2?",
+    ],
+    intermediate: [
+      "Compare RFC 8784 PPK vs RFC 9370 on Cisco IOS-XE",
+      "How do I migrate IOS-XE IKEv2 proposals to AES-256 and SHA-384?",
+      "CNSA 2.0 transition timelines for Cisco IOS-XE routers",
+      "What legacy DH groups and ciphers should I remove from IOS-XE?",
+    ],
+    advanced: [
+      "Does Cisco IOS-XE 17.12 support RFC 8784 PPK?",
+      "Does Cisco IOS-XE 17.12 support ML-DSA?",
+      "Cisco IOS-XE IKEv2 PPK hardening and key rotation syntax",
+      "Fragmentation and MTU sizing for PQ key exchanges on IOS-XE",
+    ],
+  },
+  "cisco:ise": {
+    scratch: [
+      "Why does Cisco ISE care about Harvest Now, Decrypt Later?",
+      "What is RadSec and how does it improve quantum readiness?",
+      "Does a quantum computer break TLS 1.3 or RSA certificates?",
+      "What is CBOM for Cisco ISE PKI inventory?",
+    ],
+    intermediate: [
+      "Cisco ISE 3.3 TLS 1.3 and modern cipher readiness",
+      "How does EAP-TLS framed-MTU impact post-quantum certificates?",
+      "CNSA 2.0 deadlines for identity and NAC platforms like ISE",
+      "General PQC migration checklist for PKI, certificates, and ISE",
+    ],
+    advanced: [
+      "Does Cisco ISE 3.3 support TLS 1.3 & Modern Ciphers?",
+      "Does Cisco ISE 3.2 support RadSec?",
+      "Audit legacy TLS 1.0, UDP RADIUS MD5, and small framed-MTU on ISE",
+      "Preparing Cisco ISE CA chains for larger ML-DSA signatures",
+    ],
+  },
+  "juniper:junos": {
+    scratch: [
+      "What is Q-Day and why does it matter for Juniper Junos VPNs?",
+      "Does a quantum computer break AES-256 or ECDH on SRX?",
+      "What is hybrid mode key exchange in plain English?",
+      "What is PPK (Post-Quantum Preshared Key)?",
+    ],
+    intermediate: [
+      "Juniper Junos SRX IKEv2 group20 PQC readiness steps",
+      "Compare RFC 8784 PPK vs RFC 9370 for Junos IPsec tunnels",
+      "CNSA 2.0 timelines for Juniper routing and SRX firewalls",
+      "What weak IKEv1 and DH groups must be deprecated on Junos?",
+    ],
+    advanced: [
+      "Does Juniper Junos support RFC 8784 PPK on SRX?",
+      "Juniper Junos IKEv2 proposal hardening with AES-256-GCM and SHA-384",
+      "MTU and fragmentation planning for ML-KEM on Junos SRX",
+      "Auditing legacy crypto policies on Juniper Junos",
+    ],
+  },
+  "paloalto:pan-os": {
+    scratch: [
+      "Why is HNDL a risk for Palo Alto PAN-OS VPN tunnels?",
+      "Does quantum computing break AES-256 or RSA on PAN-OS?",
+      "What is ML-KEM (FIPS 203) in plain English?",
+      "What is a Cryptographic Bill of Materials (CBOM)?",
+    ],
+    intermediate: [
+      "Palo Alto PAN-OS PQC overview and crypto-agility steps",
+      "Compare RFC 8784 PPK vs RFC 9370 for PAN-OS GlobalProtect/IPsec",
+      "NIST IR 8547 and CNSA 2.0 milestones for NGFW firewalls",
+      "Migration checklist for TLS inspection and PKI on PAN-OS",
+    ],
+    advanced: [
+      "Does Palo Alto PAN-OS support RFC 8784 PPK?",
+      "PAN-OS IKEv2 and TLS 1.3 cipher hardening baseline",
+      "Handling larger ML-KEM and ML-DSA handshake sizes in PAN-OS",
+      "Auditing deprecated IPsec/TLS ciphers on Palo Alto PAN-OS",
+    ],
+  },
+  "fortinet:fortios": {
+    scratch: [
+      "What is Harvest Now, Decrypt Later for Fortinet FortiOS VPNs?",
+      "Does a quantum computer break AES-256 or RSA on FortiGate?",
+      "What is ML-DSA (FIPS 204) in plain English?",
+      "What is hybrid key exchange for SSL/IPsec VPNs?",
+    ],
+    intermediate: [
+      "Fortinet FortiOS PQC overview and IKEv2 transition plan",
+      "Compare RFC 8784 PPK vs RFC 9370 on FortiOS IPsec",
+      "CNSA 2.0 and NIST 2030/2035 deadlines for FortiOS",
+      "Removing legacy SHA-1, 3DES, and DH group 14 on FortiOS",
+    ],
+    advanced: [
+      "Does Fortinet FortiOS support RFC 8784 PPK?",
+      "FortiOS IKEv2 AES-256-GCM, SHA-384, and DH group 20 hardening",
+      "MTU and fragmentation impact of ML-KEM on FortiGate IPsec",
+      "Auditing FortiOS TLS and VPN crypto configurations",
+    ],
+  },
+  "arista:eos": {
+    scratch: [
+      "What is Q-Day and how does it affect Arista EOS networks?",
+      "Does quantum computing break MACsec AES-256 or RSA?",
+      "What is crypto-agility in plain English?",
+      "What is SLH-DSA (FIPS 205) used for?",
+    ],
+    intermediate: [
+      "Arista EOS PQC overview and readiness priorities",
+      "SSH and TLS 1.3 hardening checklist for Arista EOS switches",
+      "CNSA 2.0 transition timelines for data-center switching",
+      "Code and firmware signing readiness (LMS/XMSS, SLH-DSA)",
+    ],
+    advanced: [
+      "Does Arista EOS support MACsec AES-256 and TLS 1.3?",
+      "Hardening SSH key exchange and ciphers on Arista EOS",
+      "Validating PKI certificate automation ahead of ML-DSA on EOS",
+      "Auditing legacy crypto and SNMP/TLS settings on Arista EOS",
+    ],
+  },
+  "all:all": {
+    scratch: [
+      "Does a quantum computer break AES-256 or RSA?",
+      "What is Harvest Now, Decrypt Later (HNDL)?",
+      "What is CBOM?",
+      "What does FIPS 203 (ML-KEM) replace?",
+    ],
+    intermediate: [
+      "NIST PQC deadlines 2030 2035 and CNSA 2.0 timeline",
+      "General PQC migration checklist for TLS, SSH, PKI, and code signing",
+      "How does hybrid key exchange work?",
+      "Compare RFC 8784 PPK vs RFC 9370",
+    ],
+    advanced: [
+      "Packet size and MTU considerations for ML-KEM-1024",
+      "Explain RFC 8784 PPK mixing into SKEYSEED",
+      "Compare ML-DSA (FIPS 204), SLH-DSA (FIPS 205), and FN-DSA (Draft FIPS 206)",
+      "Phased enterprise PQC migration runbook and rollback checks",
+    ],
+  },
 };
+
+function getSuggestions(vendor, product, level) {
+  const key = `${vendor}:${product}`;
+  const bucket = SUGGESTIONS_BY_VENDOR[key] || SUGGESTIONS_BY_VENDOR["all:all"];
+  return bucket[level] || bucket.scratch;
+}
 
 function AssistantMessage({ msg }) {
   const [citationsOpen, setCitationsOpen] = useState(false);
@@ -212,7 +340,10 @@ export default function App() {
   }, [messages, sending]);
 
   const [vendor, product] = selectedVendorKey.split(":");
-  const suggestions = SUGGESTIONS_BY_LEVEL[level] || SUGGESTIONS_BY_LEVEL.scratch;
+  const selectedVendorOption =
+    vendorOptions.find((opt) => `${opt.vendor}:${opt.product}` === selectedVendorKey) ||
+    vendorOptions[0];
+  const suggestions = getSuggestions(vendor, product, level);
 
   const submitMessage = async (text) => {
     const trimmed = text.trim();
@@ -411,22 +542,17 @@ export default function App() {
                     Every answer is backed by verified hybrid RAG documentation, mandatory MCP checks,
                     and explicit source citations—zero hallucinated CLI syntax.
                   </p>
+                  <p className="small muted" style={{ marginTop: 18, marginBottom: -16 }}>
+                    Suggested for <strong>{selectedVendorOption?.label || "All Vendors"}</strong> ·{" "}
+                    <strong>{level}</strong>
+                  </p>
                   <div className="suggestion-grid">
                     {suggestions.map((s) => (
                       <button
-                        key={s}
+                        key={`${selectedVendorKey}-${level}-${s}`}
                         type="button"
                         className="suggestion-card"
-                        onClick={() => {
-                          if (s.includes("IOS-XE")) {
-                            setSelectedVendorKey("cisco:ios-xe");
-                            setOsVersion("17.12");
-                          } else if (s.includes("Cisco ISE")) {
-                            setSelectedVendorKey("cisco:ise");
-                            setOsVersion("3.3");
-                          }
-                          submitMessage(s);
-                        }}
+                        onClick={() => submitMessage(s)}
                       >
                         <span>{s}</span>
                       </button>

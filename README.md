@@ -131,9 +131,6 @@ npm run dev
 
 Open **`http://127.0.0.1:5173/`** in your browser. Vite automatically proxies `/api/*` requests to `http://127.0.0.1:8000`.
 
-### Optional: Legacy Streamlit UI
-The original Streamlit prototype remains available at `src/ui/app.py` (`python -m streamlit run src/ui/app.py`).
-
 ---
 
 ## Frontend Highlights (`frontend/`)
@@ -141,7 +138,7 @@ The original Streamlit prototype remains available at `src/ui/app.py` (`python -
 - **PQC Tutor Chat**
   - Live backend status indicator and active routing mode badge (`TypeSafe Jev · jev-latest` or `LLM`)
   - Segmented learning-level selector (`Scratch` / `Intermediate` / `Advanced`) and dynamic vendor/product + OS version scope
-  - Level-tailored quick-start prompt chips
+  - **Dynamic 4-card quick-start suggestions** that automatically update for every combination of vendor/product (`Cisco IOS-XE`, `Cisco ISE`, `Juniper Junos`, `Palo Alto PAN-OS`, `Fortinet FortiOS`, `Arista EOS`, `All Vendors`) and learning level (`scratch` / `intermediate` / `advanced`)
   - Rich Markdown renderer with copyable fenced code blocks, Support Matrix verdict badges (`SUPPORTED` / `PARTIAL` / `UNSUPPORTED` / `UNKNOWN`), guardrail warning banners, MCP tool trace pills, and collapsible **Sources & Citations** drawers
 - **Config & Readiness Inspector**
   - **Crypto Audit (`config-audit-mcp`)**: one-click sample weak config, line-numbered findings cards, severity badges, and remediation guidance
@@ -191,6 +188,25 @@ Verified baseline:
 
 ---
 
+## OpenSpec Capabilities (`openspec/specs/`)
+
+All completed changes (`pqc-chatbot-mvp` and `enrich-pqc101-knowledge-base`) have been synced and archived under `openspec/changes/archive/`. The project's durable specifications cover 5 capabilities (20 requirements):
+
+| Spec | Requirements | Purpose |
+| :--- | :---: | :--- |
+| `adaptive-tutor-orchestrator` | 4 | Level-adaptive tutoring, environment-driven routing, mandatory MCP calls, and grounded citations |
+| `chat-ui` | 3 | Level/vendor scope controls, config/readiness inspector, and citation + tool-trace visibility |
+| `pqc-knowledge-rag` | 4 | Hybrid BM25 + dense retrieval, metadata filtering, provenance, and pluggable vendor packs |
+| `pqc-mcp-tools` | 4 | `pqc-docs-mcp`, `support-matrix-mcp`, `config-audit-mcp`, and `readiness-mcp` |
+| `pqc-educational-content` | 5 | Plain-English myth-busting, glossary, standards/deadline timeline, and cross-stack migration checklist |
+
+Validate specs anytime with:
+```powershell
+openspec validate --specs
+```
+
+---
+
 ## Project Structure
 
 ```text
@@ -200,12 +216,13 @@ data/
 evals/                 # golden_dataset.json & offline eval runner
 frontend/              # React + Vite frontend (App.jsx, InspectorView, MarkdownRenderer)
 mcp_servers/           # pqc_docs_mcp, support_matrix_mcp, config_audit_mcp, readiness_mcp
-openspec/              # OpenSpec proposals, specs, designs, and tasks
+openspec/
+  specs/               # 5 synced & validated capability specs (20 requirements)
+  changes/archive/     # Archived changes (pqc-chatbot-mvp, enrich-pqc101-knowledge-base)
 src/
   api/                 # FastAPI app (CORS, OpenAPI) & service layer (auto Jev/LLM mode)
   orchestrator/        # TutorOrchestrator, TypeSafeJevClient, OpenAI-compatible LLM client
   rag/                 # Markdown loader, front-matter parser, hybrid BM25+dense retriever
-  ui/                  # Legacy Streamlit prototype
 tests/                 # Unit & integration tests
 ```
 
