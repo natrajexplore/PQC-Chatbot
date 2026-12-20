@@ -48,6 +48,18 @@ class Settings:
     curriculum_dir: Path
     vendor_packs_dir: Path
     index_dir: Path
+    typesafe_api_key: str = ""
+    typesafe_base_url: str = "https://api.typesafe.ai"
+    typesafe_model: str = "jev-latest"
+    orchestrator_mode: str = "auto"
+
+    @property
+    def effective_mode(self) -> str:
+        """Resolve 'auto' to 'jev' when TYPESAFE_API_KEY is configured, else 'llm'."""
+        mode = self.orchestrator_mode.strip().lower()
+        if mode in {"jev", "llm"}:
+            return mode
+        return "jev" if self.typesafe_api_key.strip() else "llm"
 
 
 def get_settings(dotenv_path: Path | None = None) -> Settings:
@@ -74,4 +86,8 @@ def get_settings(dotenv_path: Path | None = None) -> Settings:
         curriculum_dir=data_dir / "curriculum",
         vendor_packs_dir=data_dir / "vendor_packs",
         index_dir=index_dir,
+        typesafe_api_key=os.environ.get("TYPESAFE_API_KEY", "").strip(),
+        typesafe_base_url=os.environ.get("TYPESAFE_BASE_URL", "https://api.typesafe.ai").rstrip("/"),
+        typesafe_model=os.environ.get("TYPESAFE_MODEL", "jev-latest").strip() or "jev-latest",
+        orchestrator_mode=os.environ.get("ORCHESTRATOR_MODE", "auto").strip().lower() or "auto",
     )

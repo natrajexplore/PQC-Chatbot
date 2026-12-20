@@ -19,12 +19,45 @@ class TestKnowledgeAndRAG(unittest.TestCase):
 
     def test_curriculum_front_matter_complete(self) -> None:
         files = sorted(self.settings.curriculum_dir.rglob("*.md"))
-        self.assertGreaterEqual(len(files), 3)
+        self.assertGreaterEqual(len(files), 7)
         for md_file in files:
             meta, body = parse_front_matter(md_file.read_text(encoding="utf-8"))
             for key in REQUIRED_FRONT_MATTER_KEYS:
                 self.assertTrue(meta.get(key), f"{md_file} missing {key}")
             self.assertTrue(body.strip(), f"{md_file} has empty body")
+
+    def test_pqc_educational_content_retrieval_and_chunk_sizes(self) -> None:
+        chunks = load_all_chunks(self.settings.curriculum_dir, self.settings.vendor_packs_dir)
+        new_source_ids = {
+            "pqc-curriculum-myths-01",
+            "pqc-curriculum-glossary-01",
+            "pqc-curriculum-timeline-01",
+            "pqc-curriculum-checklist-01",
+        }
+        for chunk in chunks:
+            if chunk.source_id in new_source_ids:
+                self.assertLessEqual(len(chunk.text), 900, f"{chunk.chunk_id} exceeds 900 chars")
+                self.assertEqual(chunk.vendor, "all")
+                self.assertEqual(chunk.product, "general")
+
+        retriever = HybridRetriever(chunks)
+        cases = [
+            ("does a quantum computer break AES-256 or RSA", "pqc-curriculum-myths-01", "scratch"),
+            ("myth does PQC require a quantum computer to run", "pqc-curriculum-myths-01", "scratch"),
+            ("CBOM Cryptographic Bill of Materials definition", "pqc-curriculum-glossary-01", "scratch"),
+            ("FN-DSA Draft FIPS 206 Falcon definition", "pqc-curriculum-glossary-01", "scratch"),
+            ("NIST PQC deadlines 2030 2035 CNSA 2.0 transition timeline", "pqc-curriculum-timeline-01", "intermediate"),
+            ("general PQC migration checklist TLS SSH PKI code signing", "pqc-curriculum-checklist-01", "intermediate"),
+        ]
+        for query, expected_source, expected_level in cases:
+            results = retriever.search(query, top_k=3)
+            self.assertTrue(results, f"No results for {query}")
+            matching = [r for r in results if r["source_id"] == expected_source]
+            self.assertTrue(
+                matching,
+                f"Expected {expected_source} in top 3 for '{query}', got {[r['source_id'] for r in results]}",
+            )
+            self.assertEqual(matching[0]["level"], expected_level)
 
     def test_vendor_pack_yaml_schemas(self) -> None:
         matrices = sorted(self.settings.vendor_packs_dir.rglob("support_matrix.yaml"))

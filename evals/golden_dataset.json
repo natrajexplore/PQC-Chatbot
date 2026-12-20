@@ -35,6 +35,42 @@
       "product": "junos",
       "expected_source_id": "juniper-junos-pqc-01",
       "top_k": 3
+    },
+    {
+      "id": "ret-myths-aes-rsa",
+      "query": "does a quantum computer break AES-256 or RSA",
+      "expected_source_id": "pqc-curriculum-myths-01",
+      "top_k": 3
+    },
+    {
+      "id": "ret-myths-classical-hw",
+      "query": "myth does PQC require a quantum computer to run",
+      "expected_source_id": "pqc-curriculum-myths-01",
+      "top_k": 3
+    },
+    {
+      "id": "ret-glossary-cbom",
+      "query": "CBOM Cryptographic Bill of Materials definition",
+      "expected_source_id": "pqc-curriculum-glossary-01",
+      "top_k": 3
+    },
+    {
+      "id": "ret-glossary-fndsa",
+      "query": "FN-DSA Draft FIPS 206 Falcon definition",
+      "expected_source_id": "pqc-curriculum-glossary-01",
+      "top_k": 3
+    },
+    {
+      "id": "ret-timeline-nist-cnsa",
+      "query": "NIST PQC deadlines 2030 2035 CNSA 2.0 transition timeline",
+      "expected_source_id": "pqc-curriculum-timeline-01",
+      "top_k": 3
+    },
+    {
+      "id": "ret-checklist-general",
+      "query": "general PQC migration checklist TLS SSH PKI code signing CBOM",
+      "expected_source_id": "pqc-curriculum-checklist-01",
+      "top_k": 3
     }
   ],
   "matrix_cases": [
